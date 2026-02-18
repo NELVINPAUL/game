@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Endless Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated gold particles */
+        .gold-particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(1px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Main container   elegant */
+        .main-container {
+            text-align: center;
+            z-index: 1;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Title */
+        .title {
+            font-size: 4.5rem;
+            color: #d4af37;
+            margin-bottom: 50px;
+            text-shadow: 
+                0 0 20px rgba(212, 175, 55, 0.5),
+                0 0 40px rgba(212, 175, 55, 0.3),
+                0 0 60px rgba(212, 175, 55, 0.1);
+            letter-spacing: 2px;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        .title span {
+            font-size: 3rem;
+            vertical-align: middle;
+            margin-left: 10px;
+            animation: gamepadBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0% { text-shadow: 0 0 20px rgba(212, 175, 55, 0.5), 0 0 40px rgba(212, 175, 55, 0.3); }
+            100% { text-shadow: 0 0 30px rgba(212, 175, 55, 0.7), 0 0 60px rgba(212, 175, 55, 0.5), 0 0 90px rgba(212, 175, 55, 0.2); }
+        }
+
+        @keyframes gamepadBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(10deg); }
+        }
+
+        /* Begin Journey Button */
+        .begin-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 50px;
+            background: linear-gradient(135deg, 
+                rgba(212, 175, 55, 0.2) 0%, 
+                rgba(212, 175, 55, 0.1) 100%);
+            color: #d4af37;
+            border: 2px solid #d4af37;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            letter-spacing: 1px;
+            font-family: inherit;
+            text-transform: uppercase;
+        }
+
+        .begin-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(212, 175, 55, 0.3), 
+                transparent);
+            transition: left 0.7s ease;
+        }
+
+        .begin-button:hover::before {
+            left: 100%;
+        }
+
+        .begin-button:hover {
+            background: linear-gradient(135deg, 
+                rgba(212, 175, 55, 0.3) 0%, 
+                rgba(212, 175, 55, 0.2) 100%);
+            transform: translateY(-5px);
+            box-shadow: 
+                0 15px 40px rgba(212, 175, 55, 0.3),
+                0 0 50px rgba(212, 175, 55, 0.1);
+        }
+
+        .begin-button:active {
+            transform: translateY(-2px);
+        }
+
+        .begin-button i {
+            font-size: 1.6rem;
+            transition: transform 0.3s ease;
+        }
+
+        .begin-button:hover i {
+            transform: translateX(8px) rotate(10deg);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-gold {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .loading-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid transparent;
+            border-top-color: #d4af37;
+            border-radius: 50%;
+            animation: rotate 2s linear infinite;
+        }
+
+        .loading-circle:nth-child(2) {
+            border-top-color: rgba(212, 175, 55, 0.5);
+            animation: rotate 2s linear infinite reverse;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #d4af37;
+            font-size: 1.2rem;
+            font-weight: 300;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        /* Iframe Container */
+        .iframe-container {
+            width: 100%;
+            height: 100vh;
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .iframe-container.active {
+            display: block;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 101;
+            display: flex;
+            gap: 15px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .controls.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .control-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            background: rgba(20, 20, 20, 0.9);
+            color: #d4af37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #d4af37;
+            transform: scale(1.1) translateY(-3px);
+            box-shadow: 
+                0 8px 20px rgba(212, 175, 55, 0.2),
+                0 0 20px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Fullscreen mode */
+        body.fullscreen-mode .controls {
+            bottom: 50px;
+            right: 50px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 3.5rem;
+                margin-bottom: 40px;
+            }
+            
+            .title span {
+                font-size: 2.5rem;
+            }
+            
+            .begin-button {
+                padding: 18px 40px;
+                font-size: 1.2rem;
+            }
+            
+            .controls {
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .control-btn {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .title {
+                font-size: 2.8rem;
+                margin-bottom: 30px;
+            }
+            
+            .title span {
+                font-size: 2rem;
+            }
+            
+            .begin-button {
+                padding: 15px 30px;
+                font-size: 1.1rem;
+                gap: 10px;
+            }
+            
+            .controls {
+                bottom: 15px;
+                right: 15px;
+                gap: 10px;
+            }
+            
+            .control-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Gold Particles Background -->
+    <div id="goldParticles"></div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-gold">
+            <div class="loading-circle"></div>
+            <div class="loading-circle"></div>
+        </div>
+        <div class="loading-text">LOADING POEM...</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <h1 class="title">EnDless game <span>🎮</span></h1>
+        <button class="begin-button" id="beginButton">
+            <span>Begin Journey</span>
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+
+    <!-- Iframe÷÷÷÷÷÷÷÷÷÷÷÷ Container -->
+    <div class="iframe-container" id="iframeContainer">
+        <iframe id="poemFrame" title="An Endless Game Interactive Poem" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls" id="controls">
+        <button class="control-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+            <i class="fas fa-expand"></i>
+        </button>
+        <button class="control-btn" id="homeBtn" title="Return Home">
+            <i class="fas fa-home"></i>
+        </button>
+        <button class="control-btn" id="reloadBtn" title="Reload">
+            <i class="fas fa-redo"></i>
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const loadingScreen = document.getElementById('loadingScreen');
+            const beginButton = document.getElementById('beginButton');
+            const mainContainer = document.querySelector('.main-container');
+            const iframeContainer = document.getElementById('iframeContainer');
+            const poemFrame = document.getElementById('poemFrame');
+            const controls = document.getElementById('controls');
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            const homeBtn = document.getElementById('homeBtn');
+            const reloadBtn = document.getElementById('reloadBtn');
+            const goldParticles = document.getElementById('goldParticles');
+
+            // Create gold particles background
+            function createGoldParticles() {
+                for (let i = 0; i < 25; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'gold-particle';
+                    
+                    const size = Math.random() * 150 + 30;
+                    const left = Math.random() * 100;
+                    const top = Math.random() * 100;
+                    const opacity = Math.random() * 0.04 + 0.01;
+                    const duration = Math.random() * 10 + 5;
+                    
+                    particle.style.cssText = `
+                        width: ${size}px;
+                        height: ${size}px;
+                        left: ${left}%;
+                        top: ${top}%;
+                        opacity: ${opacity};
+                        animation: float ${duration}s infinite ease-in-out;
+                    `;
+                    
+                    goldParticles.appendChild(particle);
+                }
+                
+                //  float animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes float {
+                        0%, 100% { transform: translateY(0) translateX(0); }
+                        50% { transform: translateY(-20px) translateX(10px); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Hide loading screen
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+                createGoldParticles();
+            }, 1000);
+            
+            // Make begin journey clickable
+            beginButton.addEventListener('click', function() {
+                // Button click animation
+                this.style.transform = 'scale(0.95)';
+                
+                // Create golden burst Mwah
+                createGoldenBurst();
+                
+                setTimeout(() => {
+                    // 
+                    mainContainer.style.opacity = '0';
+                    mainContainer.style.pointerEvents = 'none';
+                    
+                    
+                    loadingScreen.classList.remove('hidden');
+                    
+                    // Load the iframe
+                    poemFrame.src = 'https://poem-ochre.vercel.app/';
+                    
+                    // Show iframe and controls
+                    setTimeout(() => {
+                        loadingScreen.classList.add('hidden');
+                        iframeContainer.classList.add('active');
+                        controls.classList.add('active');
+                        
+                        
+                       beginButton.style.transform = '';
+                    }, 800);
+                }, 300);
+            });
+            
+            
+            fullscreenBtn.addEventListener('click', function() {
+                if (!document.fullscreenElement) {
+                    // Enter fullscreen
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen();
+                    } else if (document.documentElement.webkitRequestFullscreen) {
+                        document.documentElement.webkitRequestFullscreen();
+                    } else if (document.documentElement.msRequestFullscreen) {
+                        document.documentElement.msRequestFullscreen();
+                    }
+                    
+                    
+                    this.innerHTML = '<i class="fas fa-compress"></i>';
+                    this.title = 'Exit Fullscreen';
+                    
+                    
+                    document.body.classList.add('fullscreen-mode');
+                } else {
+                    
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                    
+                    
+                    this.innerHTML = '<i class="fas fa-expand"></i>';
+                    this.title = 'Toggle Fullscreen';
+                    
+                    
+                    document.body.classList.remove('fullscreen-mode');
+                }
+            });
+            
+            // Handle fullscreen 
+            document.addEventListener('fullscreenchange', updateFullscreenButton);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+            document.addEventListener('msfullscreenchange', updateFullscreenButton);
+            
+            function updateFullscreenButton() {
+                if (!document.fullscreenElement && 
+                    !document.webkitFullscreenElement && 
+                    !document.msFullscreenElement) {
+                    fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+                    fullscreenBtn.title = 'Toggle Fullscreen';
+                    document.body.classList.remove('fullscreen-mode');
+                }
+            }
+            
+            // Home button 
+            homeBtn.addEventListener('click', function() {
+                // Hide iframe & controls
+                iframeContainer.classList.remove('active');
+                controls.classList.remove('active');
+                
+                // Clear iframe poemframe
+                poemFrame.src = '';
+                
+                // Exit fullscreen 
+                if (document.fullscreenElement) {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    }
+                    document.body.classList.remove('fullscreen-mode');
+                }
+                
+                // Show main content
+                setTimeout(() => {
+                    mainContainer.style.opacity = '1';
+                    mainContainer.style.pointerEvents = 'auto';
+                }, 300);
+            });
+            
+            // Reload button
+            reloadBtn.addEventListener('click', function() {
+                // Show loading
+                loadingScreen.classList.remove('hidden');
+                
+                // reload animation
+                this.style.transform = 'rotate(180deg)';
+                
+                // Reload iframe
+                poemFrame.src = poemFrame.src;
+                
+                
+                setTimeout(() => {
+                    this.style.transform = '';
+                    loadingScreen.classList.add('hidden');
+                }, 1000);
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Space or Enter to begin journey
+                if ((e.key === ' ' || e.key === 'Enter') && !iframeContainer.classList.contains('active')) {
+                    e.preventDefault();
+                    beginButton.click();
+                }
+                
+                // Escape to go home 
+                if (e.key === 'Escape') {
+                    if (iframeContainer.classList.contains('active')) {
+                        homeBtn.click();
+                    }
+                    if (document.fullscreenElement) {
+                        if (document.exitFullscreen) {
+                            document.exitFullscreen();
+                        }
+                    }
+                }
+                
+                // F represents fullscreen
+                if (e.key === 'f' || e.key === 'F') {
+                    fullscreenBtn.click();
+                }
+                
+                // R reprezents  reload
+                if ((e.key === 'r' || e.key === 'R') && iframeContainer.classList.contains('active')) {
+                    reloadBtn.click();
+                }
+            });
+            
+            // Golden burst effect
+            function createGoldenBurst() {
+                for (let i = 0; i < 8; i++) {
+                    const burst = document.createElement('div');
+                    burst.innerHTML = '✦';
+                    burst.style.cssText = `
+                        position: absolute;
+                        color: #d4af37;
+                        font-size: 24px;
+                        opacity: 0.8;
+                        pointer-events: none;
+                        z-index: 1000;
+                        top: 50%;
+                        left: 50%;
+                        animation: goldenBurst 1s ease-out forwards;
+                    `;
+                    
+                    document.body.appendChild(burst);
+                    
+                    setTimeout(() => {
+                        burst.remove();
+                    }, 1000);
+                }
+                
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes goldenBurst {
+                        0% {
+                            opacity: 1;
+                            transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+                        }
+                        100% {
+                            opacity: 0;
+                            transform: translate(
+                                ${Math.random() * 150 - 75}px,
+                                ${Math.random() * 150 - 75}px
+                            ) scale(1.5) rotate(180deg);
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            // Button hover effects
+            beginButton.addEventListener('mouseenter', function() {
+                this.style.boxShadow = 
+                    '0 15px 40px rgba(212, 175, 55, 0.4), 0 0 60px rgba(212, 175, 55, 0.2)';
+            });
+            
+            beginButton.addEventListener('mouseleave', function() {
+                this.style.boxShadow = 
+                    '0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)';
+            });
+            
+            // Console message
+            console.log('%c🎮 EnDless game 🎮', 'color: #d4af37; font-size: 20px; font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);');
+            console.log('%cPress Enter to begin the journey', 'color: rgba(212, 175, 55, 0.8); font-size: 14px;');
+        });
+    </script>
+</body>
+</html>
